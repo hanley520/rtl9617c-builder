@@ -4,11 +4,14 @@ src-git routing https://github.com/openwrt/routing.git^ea8633da9c461a9bdc62a0323
 src-git telephony https://github.com/openwrt/telephony.git^06feffc2c154993f555b43756ef7db6dd7e58225
 src-git video https://github.com/openwrt/video.git^cad79c97f6aa54949a9a5846a8fb69924bc034e8
 # 上游 fork（hanley520/crysister）均为 ';main' 滚动；云构建必须锁 sha，
-# 否则 feeds update 拉 submodule 会随 main 漂移而失败。两条都锁到 2026-12-14 HEAD。
-src-git rtl9617c https://github.com/crysister/rtl9617c-packages.git^d24703476e8502ea4cb0c9697f205ba365dd2852
-src-git rtl9617c_toys https://github.com/crysister/rtl9617c-toys.git^7561dee9053e766d3a2a16adc251b62b688b3e98
+# 否则 feeds update 拉 submodule 会随 main 漂移而失败。
+# rtl9617c 锁 2026-12-20 955bb96（fxs 子模块 88cbb15 含 rtl9617c-fxs-sip 与新版 LuCI）；
+# rtl9617c_toys 锁 2026-12-18 d51f68d5（client-stats 补 scan.mk 签名，否则被 defconfig 静默丢弃）
+src-git rtl9617c https://github.com/crysister/rtl9617c-packages.git^955bb9637cbce80103b1efe56ce9c6f26509411f
+src-git rtl9617c_toys https://github.com/crysister/rtl9617c-toys.git^d51f68d5aafefee24d63b0075a71a3d092abe592
 # easymesh（源自 ZWRT zte-mesh r18，改名 + rtw89 HAL 后端）独立 feed，锁 sha
-src-git easymesh https://github.com/hanley520/easymesh.git^f51bfab07c0b508ab98ffc4effff043c66e6682b
+# 2026-12-20 98321d8：rtw89 禁 802.11s / WPS LED 大小写 / #312 有线客户端归属 / UI 链接样式（r19+luci r12）
+src-git easymesh https://github.com/hanley520/easymesh.git^98321d8f35231f24510f05804d2cd3914650b7ac
 #src-git targets https://github.com/openwrt/targets.git
 #src-git oldpackages http://git.openwrt.org/packages.git
 #src-link custom /usr/src/openwrt/custom-feed
