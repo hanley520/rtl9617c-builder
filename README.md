@@ -11,7 +11,7 @@
 | `.github/workflows/build.yml` | 构建 workflow。① clone 源码并 checkout `SOURCE` 固定 SHA 到 `openwrt/`；② 覆盖 config/feeds；③ apt 403 删微软源；④ **产物平铺**（不套 tar.zst）；⑤ **ccache 缓存**（restore 绑 fork 源码 sha，key 末尾 `run_id`）；⑥ Rust 工具链（pon-control 必需）+ 失败时上传逐包日志 |
 | `configs/pt1570_h10_cu.config` | 单板 defconfig（`rtl9617c/generic`，设备 `youhua_pt1570_h10_cu_2p5g`）；含 `DEVEL=y`+`CCACHE=y`；2026-12-15 起显式勾选 LuCI、RTL9617C 专属 app、iptv-v2、WireGuard、sftp，并用全局 `CONFIG_LUCI_LANG_zh_Hans=y` 带出简体中文包（luci.mk 生成的 i18n 是 HIDDEN，逐个写 `CONFIG_PACKAGE_luci-i18n-*-zh-cn` 会被 defconfig 丢弃），避免刷完没有 Web 界面 |
 | `feeds.conf.default` | feed 配置；前 5 条沿用上游固定 sha，`rtl9617c`/`rtl9617c_toys` 均锁到 2026-12-14 HEAD，避免 submodule 随 main 漂移 |
-| `SOURCE` | 源码 SHA（默认 `3dad6d411f083f4634fec5bd964a895b12406e16`，当前 fork HEAD）；可用 workflow 输入 `source_sha` 临时覆盖，Release `SOURCE.txt` 记录同一 SHA |
+| `SOURCE` | 源码 SHA（默认 `683c49de1d5b059f51303e48f9b004de57eaa8fd`，当前 fork HEAD，2026-12-22 同步上游）；可用 workflow 输入 `source_sha` 临时覆盖，Release `SOURCE.txt` 记录同一 SHA |
 
 ## feed 锁定依据（2026-12-14 对比）
 
