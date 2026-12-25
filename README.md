@@ -23,6 +23,14 @@
   `7561dee9`（12-14 HEAD）。已实测 `d2470347` 的 12 个 submodule 全部可拉取。
 - 回滚：把两行换回 `^1633aeb8b1a305bf4522eaf9f61f14612ec92061` / `;main` 即可。
 
+## Mesh feed（2026-12-25 切换为 zmesh）
+
+- PT1570 构建的 Mesh 从旧 `easymesh`（`hanley520/easymesh@main@98321d8`，包 `easymesh`/`luci-app-easymesh`）切到 `zmesh`（同仓库 `zmesh` 分支 `796ee5a` = `fxfall/zmesh` v1.2.0 开源版：`zmeshd`/`zmeshd-ir`/`zmesh-ctl`/`luci-app-zmesh`，7 协议全量内建）。
+- `feeds.conf.default` 只保留 `src-git zmesh https://github.com/hanley520/easymesh.git^796ee5a...`；`configs/pt1570_h10_cu.config` 改为 `zmeshd` + `zmesh-ctl` + `luci-app-zmesh` + `CONFIG_ZMESH_BUILD_FULL=y`。
+- 依赖核对：`zmeshd` 依赖 `ip-bridge`（基础树 `package/network/utils/iproute2`）与 `zmeshd-ir`，`luci-app-zmesh` 依赖 `rpcd-mod-ucode`（基础树 `package/system/rpcd`），均在 `SOURCE` 源码树中存在。
+- 首次刷入：`/etc/config/zmesh` 默认 `enabled=1`、SSID `ZMesh`、口令为空；服务默认未 enable，在 LuCI「网络 → Mesh Network」保存启用（会 `zmeshd enable`），或手动 `uci commit zmesh && /etc/init.d/zmeshd enable && /etc/init.d/zmeshd start`。旧 `/etc/config/easymesh` 不迁移（zmesh 只迁移 `zte_mesh`），需重新配置。
+- 回滚：feed 行与 config 换回 easymesh 旧值 + 旧 sha `98321d8` 重建；`easymesh` 与 `zmesh` 运行时互斥，勿同时选。
+
 ## 首次配置（一次性）
 
 1. 本仓库 **Settings → Secrets and variables → Actions → New repository secret**：

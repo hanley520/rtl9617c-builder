@@ -9,9 +9,9 @@ src-git video https://github.com/openwrt/video.git^cad79c97f6aa54949a9a5846a8fb6
 # rtl9617c_toys 锁 2026-12-18 d51f68d5（client-stats 补 scan.mk 签名，否则被 defconfig 静默丢弃）
 src-git rtl9617c https://github.com/crysister/rtl9617c-packages.git^3bc3e2bad1d78c029eac5e5b710b67b592e1d24e
 src-git rtl9617c_toys https://github.com/crysister/rtl9617c-toys.git^d51f68d5aafefee24d63b0075a71a3d092abe592
-# easymesh（源自 ZWRT zte-mesh r18，改名 + rtw89 HAL 后端）独立 feed，锁 sha
-# 2026-12-20 98321d8：rtw89 禁 802.11s / WPS LED 大小写 / #312 有线客户端归属 / UI 链接样式（r19+luci r12）
-src-git easymesh https://github.com/hanley520/easymesh.git^98321d8f35231f24510f05804d2cd3914650b7ac
+# zmesh（hanley520/easymesh 仓库 zmesh 分支 = fxfall/zmesh v1.2.0 开源版，7 协议控制器 + LuCI；与旧 easymesh 运行时互斥）
+# 锁 zmesh 分支 796ee5a（12-23 21:37）：B-slot 修复同步到 TPDS 掉线修复（zmesh r9 / luci-app-zmesh r6）
+src-git zmesh https://github.com/hanley520/easymesh.git^796ee5a2dae091b25bb02ebf48077a356ca27e49
 #src-git targets https://github.com/openwrt/targets.git
 #src-git oldpackages http://git.openwrt.org/packages.git
 #src-link custom /usr/src/openwrt/custom-feed
