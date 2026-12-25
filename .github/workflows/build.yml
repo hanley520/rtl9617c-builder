@@ -220,7 +220,8 @@ jobs:
           # 平铺产物（对齐 ZWRT）：只挑刷机/排障真正用得上的文件，逐个放 release/，
           # 不再套 tar.zst，用户在 Release 页按需下载单个文件。
           mkdir release
-          cd "openwrt/bin/targets/rtl9617c/generic"
+          # 2026-12-25 上游 target 改名 rtl9617c -> taurus（镜像/包产物路径随之变化）
+          cd "openwrt/bin/targets/taurus/generic"
           rm -rf packages
           # 发布：sysupgrade 主包、initramfs 救援包、config.buildinfo（查包/ccache）、*.manifest（查单包）
           # 跳过：rootfs.cpio.gz、profiles.json / version.buildinfo / feeds.buildinfo（构建元信息）、

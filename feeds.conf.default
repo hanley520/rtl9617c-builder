@@ -5,10 +5,11 @@ src-git telephony https://github.com/openwrt/telephony.git^06feffc2c154993f555b4
 src-git video https://github.com/openwrt/video.git^cad79c97f6aa54949a9a5846a8fb69924bc034e8
 # 上游 fork（hanley520/crysister）均为 ';main' 滚动；云构建必须锁 sha，
 # 否则 feeds update 拉 submodule 会随 main 漂移而失败。
-# rtl9617c 锁 2026-12-22 3bc3e2ba（fxs 子模块 5877a145：fxs-sip 200 OK 无 Contact 修复，上游 PR #3）；
-# rtl9617c_toys 锁 2026-12-18 d51f68d5（client-stats 补 scan.mk 签名，否则被 defconfig 静默丢弃）
-src-git rtl9617c https://github.com/crysister/rtl9617c-packages.git^3bc3e2bad1d78c029eac5e5b710b67b592e1d24e
-src-git rtl9617c_toys https://github.com/crysister/rtl9617c-toys.git^d51f68d5aafefee24d63b0075a71a3d092abe592
+# rtl9617c 锁 2026-12-25 d7e2e87（含 5649317 全子模块 @(TARGET_taurus||TARGET_rtl9617c) 双目标支持，
+#   以及 pon-control r20~r22 / fttr r8 修复）；旧锁 3bc3e2ba 的 @TARGET_rtl9617c 在 taurus 下会被静默丢弃。
+# rtl9617c_toys 锁 2026-12-22 c99f6fc（双目标依赖写法 + 3a800fe 动态探测 Taurus SoC）
+src-git rtl9617c https://github.com/crysister/rtl9617c-packages.git^d7e2e87ca045ed151cb3f52872cd547094916e67
+src-git rtl9617c_toys https://github.com/crysister/rtl9617c-toys.git^c99f6fc2483d2eeb0ddbe014b9391a733682df81
 # zmesh（hanley520/easymesh 仓库 zmesh 分支 = fxfall/zmesh v1.2.0 开源版，7 协议控制器 + LuCI；与旧 easymesh 运行时互斥）
 # 锁 zmesh 分支 796ee5a（12-23 21:37）：B-slot 修复同步到 TPDS 掉线修复（zmesh r9 / luci-app-zmesh r6）
 src-git zmesh https://github.com/hanley520/easymesh.git^796ee5a2dae091b25bb02ebf48077a356ca27e49

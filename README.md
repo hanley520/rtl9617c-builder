@@ -9,11 +9,13 @@
 | 路径 | 作用 |
 |---|---|
 | `.github/workflows/build.yml` | 构建 workflow。① clone 源码并 checkout `SOURCE` 固定 SHA 到 `openwrt/`；② 覆盖 config/feeds；③ apt 403 删微软源；④ **产物平铺**（不套 tar.zst）；⑤ **ccache 缓存**（restore 绑 fork 源码 sha，key 末尾 `run_id`）；⑥ Rust 工具链（pon-control 必需）+ 失败时上传逐包日志 |
-| `configs/pt1570_h10_cu.config` | 单板 defconfig（`rtl9617c/generic`，设备 `youhua_pt1570_h10_cu_2p5g`）；含 `DEVEL=y`+`CCACHE=y`；2026-12-15 起显式勾选 LuCI、RTL9617C 专属 app、iptv-v2、WireGuard、sftp，并用全局 `CONFIG_LUCI_LANG_zh_Hans=y` 带出简体中文包（luci.mk 生成的 i18n 是 HIDDEN，逐个写 `CONFIG_PACKAGE_luci-i18n-*-zh-cn` 会被 defconfig 丢弃），避免刷完没有 Web 界面 |
-| `feeds.conf.default` | feed 配置；前 5 条沿用上游固定 sha，`rtl9617c`/`rtl9617c_toys` 均锁到 2026-12-14 HEAD，避免 submodule 随 main 漂移 |
-| `SOURCE` | 源码 SHA（默认 `683c49de1d5b059f51303e48f9b004de57eaa8fd`，当前 fork HEAD，2026-12-22 同步上游）；可用 workflow 输入 `source_sha` 临时覆盖，Release `SOURCE.txt` 记录同一 SHA |
+| `configs/pt1570_h10_cu.config` | 单板 defconfig（`taurus/generic`，设备 `youhua_pt1570_h10_cu_2p5g`）；含 `DEVEL=y`+`CCACHE=y`；2026-12-15 起显式勾选 LuCI、RTL9617C 专属 app、iptv-v2、WireGuard、sftp，并用全局 `CONFIG_LUCI_LANG_zh_Hans=y` 带出简体中文包（luci.mk 生成的 i18n 是 HIDDEN，逐个写 `CONFIG_PACKAGE_luci-i18n-*-zh-cn` 会被 defconfig 丢弃），避免刷完没有 Web 界面 |
+| `feeds.conf.default` | feed 配置；前 5 条沿用上游固定 sha；`rtl9617c` 锁 `d7e2e87`（2026-12-25）、`rtl9617c_toys` 锁 `c99f6fc`（2026-12-22）、`zmesh` 锁 `796ee5a`，均避免 submodule 随 main 漂移 |
+| `SOURCE` | 源码 SHA（默认 `e06d43591f6e56247261fd4db7b1a32b2798dacc`，2026-12-25 fork HEAD，含 target 改名 `taurus`）；可用 workflow 输入 `source_sha` 临时覆盖，Release `SOURCE.txt` 记录同一 SHA |
 
-## feed 锁定依据（2026-12-14 对比）
+## feed 锁定依据（2026-12-14 首版对比；最新锁见下一节）
+
+> 2026-12-14 首版锁定的历史依据，保留备查；`rtl9617c`/`rtl9617c_toys` 已于 2026-12-25 升级（见下一节）。
 
 - 上游 `crysister/rtl9617c-immortalwrt@master` 与自己的 fork `hanley520/rtl9617c-immortalwrt@master`
   的 `feeds.conf.default` **逐行一致**；两条 rtl9617c feed 都是 `;main` 滚动（上游注释也写明发布时改锁 sha）。
@@ -22,6 +24,16 @@
   含 PON/LED、FTTR、IPTV-v2、QoS-v2、Multi-WAN 等更新），`rtl9617c_toys` 从 `;main` 锁到
   `7561dee9`（12-14 HEAD）。已实测 `d2470347` 的 12 个 submodule 全部可拉取。
 - 回滚：把两行换回 `^1633aeb8b1a305bf4522eaf9f61f14612ec92061` / `;main` 即可。
+
+## Target 改名 `taurus` 与 2026-12-25 升锁
+
+- 上游 `d9d9316` 把 `target/linux/rtl9617c` 整体改名为 `target/linux/taurus`（`BOARD:=taurus`，覆盖 RTL9617C/9615C/9607DM 家族）；`SOURCE` 升到 fork `e06d435`（2026-12-25 17:24，含 target 改名后的 10 条修复，如 ACE 默认回 0、ni/fe 锁拆分）。
+- **必须同步改三处，否则 defconfig 静默丢包/构建目录找不到**：
+  1. `configs/pt1570_h10_cu.config`：`CONFIG_TARGET_rtl9617c*` → `CONFIG_TARGET_taurus*`（设备名仍是 `youhua_pt1570_h10_cu_2p5g`，`target/linux/taurus/image/Makefile` 已确认）；
+  2. `feeds.conf.default`：`rtl9617c` 从 `3bc3e2ba` 升到 `d7e2e87`（含 `5649317` 全子模块 `@(TARGET_taurus||TARGET_rtl9617c)` 双目标依赖，旧锁的 `@TARGET_rtl9617c` 在 taurus 下会被丢弃）；`rtl9617c_toys` 从 `d51f68d5` 升到 `c99f6fc`（同样改为双目标依赖）；
+  3. workflow 打包目录 `bin/targets/rtl9617c/generic` → `bin/targets/taurus/generic`。
+- 产物文件名随之由 `*-immortalwrt-rtl9617c-generic-*` 变为 `*-immortalwrt-taurus-generic-*`（见下方触发构建）。
+- 未同步项：fork 仍落后上游 1 条（`736fa2b`，12-25 22:32 的硬冻结/FE flow 修复），待 fork Sync 后可再升 `SOURCE`。
 
 ## Mesh feed（2026-12-25 切换为 zmesh）
 
@@ -44,8 +56,8 @@
 Actions → **Build RTL9617C Firmware** → Run workflow → 填 tag（如 `v0.1`）→ 运行。
 产物**平铺**发布到本次 Release，每个文件独立可下载：
 
-- `pt1570_h10_cu-immortalwrt-rtl9617c-generic-youhua_pt1570_h10_cu_2p5g-squashfs-sysupgrade.itb` — 刷机主包
-- `pt1570_h10_cu-immortalwrt-rtl9617c-generic-youhua_pt1570_h10_cu_2p5g-initramfs-recovery.itb` — 救援包
+- `pt1570_h10_cu-immortalwrt-taurus-generic-youhua_pt1570_h10_cu_2p5g-squashfs-sysupgrade.itb` — 刷机主包
+- `pt1570_h10_cu-immortalwrt-taurus-generic-youhua_pt1570_h10_cu_2p5g-initramfs-recovery.itb` — 救援包
 - `*-config.buildinfo` — 验证包/ccache 是否编入
 - `*-*.manifest` — 查单个包在不在固件里
 - `SOURCE.txt` — 源码来自 fork 的哪个 commit；`sha256sums` — 全量校验和
@@ -64,7 +76,7 @@ Actions → **Build RTL9617C Firmware** → Run workflow → 填 tag（如 `v0.1
 - `feeds update` submodule 失败 → 两条 rtl9617c feed 都锁 sha（上游是 `;main`）；升 sha 前先验证 12 个 submodule 可拉
 - `CONFIG_CCACHE` 被 defconfig 静默丢弃 → 必须同时开 `CONFIG_DEVEL=y`
 - ccache restore 前缀用 fork 源码 sha（不是 builder 的 `github.sha`），key 末尾带 `github.run_id` → builder 改文档不会让缓存失效；同一源码 SHA 下改 config 也能把新对象增量写回
-- 打包找不到目录 → 从 `bin/targets/rtl9617c/generic/` 取文件，不按设备名找子目录
+- 打包找不到目录 → 从 `bin/targets/taurus/generic/` 取文件（2026-12-25 target 改名后路径），不按设备名找子目录
 - 上游 fork **没有 `configs/` 目录** → overlay 前先 `mkdir -p openwrt/configs`，否则 `cp` 报 `Not a directory`
 - `rtl9617c-pon-control`（PT1570 必选包）用 Rust 编 OMCI 静态库 → workflow 装 rustup + `aarch64-unknown-linux-musl` target；缺 cargo 时 `failed to build`（无详细报错，须看 `logs/`）
 - 编译失败时 workflow 会上传 `openwrt/logs/` artifact，直接看逐包日志，不必再跑一轮
