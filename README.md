@@ -11,7 +11,7 @@
 | `.github/workflows/build.yml` | 构建 workflow。① clone 源码并 checkout `SOURCE` 固定 SHA 到 `openwrt/`；② 覆盖 config/feeds；③ apt 403 删微软源；④ **产物平铺**（不套 tar.zst）；⑤ **ccache 缓存**（restore 绑 fork 源码 sha，key 末尾 `run_id`）；⑥ Rust 工具链（pon-control 必需）+ 失败时上传逐包日志 |
 | `configs/pt1570_h10_cu.config` | 单板 defconfig（`taurus/generic`，设备 `youhua_pt1570_h10_cu_2p5g`）；含 `DEVEL=y`+`CCACHE=y`；2026-12-15 起显式勾选 LuCI、RTL9617C 专属 app、iptv-v2、WireGuard、sftp，并用全局 `CONFIG_LUCI_LANG_zh_Hans=y` 带出简体中文包（luci.mk 生成的 i18n 是 HIDDEN，逐个写 `CONFIG_PACKAGE_luci-i18n-*-zh-cn` 会被 defconfig 丢弃），避免刷完没有 Web 界面 |
 | `feeds.conf.default` | feed 配置；前 5 条沿用上游固定 sha；`rtl9617c` 锁 `d7e2e87`（2026-12-25）、`rtl9617c_toys` 锁 `c99f6fc`（2026-12-22）、`zmesh` 锁 `796ee5a`，均避免 submodule 随 main 漂移 |
-| `SOURCE` | 源码 SHA（默认 `e06d43591f6e56247261fd4db7b1a32b2798dacc`，2026-12-25 fork HEAD，含 target 改名 `taurus`）；可用 workflow 输入 `source_sha` 临时覆盖，Release `SOURCE.txt` 记录同一 SHA |
+| `SOURCE` | 源码 SHA（默认 `736fa2b445ee7faeb2e4dfd35c0e0e3a849ea7db`，2026-12-25 22:32 fork HEAD，已含 target 改名 `taurus` 与硬冻结竞态/FE flow 孤立/flowtable UAF 修复）；可用 workflow 输入 `source_sha` 临时覆盖，Release `SOURCE.txt` 记录同一 SHA |
 
 ## feed 锁定依据（2026-12-14 首版对比；最新锁见下一节）
 
@@ -27,13 +27,13 @@
 
 ## Target 改名 `taurus` 与 2026-12-25 升锁
 
-- 上游 `d9d9316` 把 `target/linux/rtl9617c` 整体改名为 `target/linux/taurus`（`BOARD:=taurus`，覆盖 RTL9617C/9615C/9607DM 家族）；`SOURCE` 升到 fork `e06d435`（2026-12-25 17:24，含 target 改名后的 10 条修复，如 ACE 默认回 0、ni/fe 锁拆分）。
+- 上游 `d9d9316` 把 `target/linux/rtl9617c` 整体改名为 `target/linux/taurus`（`BOARD:=taurus`，覆盖 RTL9617C/9615C/9607DM 家族）；`SOURCE` 升到 fork `736fa2b`（2026-12-25 22:32，含 target 改名后 11 条修复，如 ACE 默认回 0、ni/fe 锁拆分、硬冻结竞态、FE flow 孤立与 flowtable UAF 修复）。
 - **必须同步改三处，否则 defconfig 静默丢包/构建目录找不到**：
   1. `configs/pt1570_h10_cu.config`：`CONFIG_TARGET_rtl9617c*` → `CONFIG_TARGET_taurus*`（设备名仍是 `youhua_pt1570_h10_cu_2p5g`，`target/linux/taurus/image/Makefile` 已确认）；
   2. `feeds.conf.default`：`rtl9617c` 从 `3bc3e2ba` 升到 `d7e2e87`（含 `5649317` 全子模块 `@(TARGET_taurus||TARGET_rtl9617c)` 双目标依赖，旧锁的 `@TARGET_rtl9617c` 在 taurus 下会被丢弃）；`rtl9617c_toys` 从 `d51f68d5` 升到 `c99f6fc`（同样改为双目标依赖）；
   3. workflow 打包目录 `bin/targets/rtl9617c/generic` → `bin/targets/taurus/generic`。
 - 产物文件名随之由 `*-immortalwrt-rtl9617c-generic-*` 变为 `*-immortalwrt-taurus-generic-*`（见下方触发构建）。
-- 未同步项：fork 仍落后上游 1 条（`736fa2b`，12-25 22:32 的硬冻结/FE flow 修复），待 fork Sync 后可再升 `SOURCE`。
+- 同步状态：fork 已快进到上游 `736fa2b`（2026-12-25 22:32），与上游 `crysister/rtl9617c-immortalwrt@master` 一致。
 
 ## Mesh feed（2026-12-25 切换为 zmesh）
 
